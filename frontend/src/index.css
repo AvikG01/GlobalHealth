@@ -1,0 +1,394 @@
+/* ==============================================================================
+   GlobalHealth: UNESCO Horizon Care Network — Design System Tokens & Global Styles
+   Version: 3.0.0 (Futuristic UNESCO Social Healthcare OS)
+   ============================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==============================================================================
+   1. Theme Variables & Surface Tokens
+   ============================================================================== */
+:root {
+  /* Surfaces (Accessible Clean Horizon Mode) */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #eef4fa;
+  --bg-tertiary: #e2edf8;
+  --bg-elevated: #ffffff;
+
+  /* Typography */
+  --text-primary: #0a0f24;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Borders & Highlights */
+  --border-primary: rgba(0, 119, 212, 0.16);
+  --border-subtle: rgba(0, 119, 212, 0.08);
+  --border-metallic: linear-gradient(135deg, rgba(0, 119, 212, 0.3), rgba(0, 240, 255, 0.15));
+
+  /* UNESCO Palette Accents */
+  --accent-azure: #0077d4;
+  --accent-cyan: #00f0ff;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-emergency: #f43f5e;
+  --accent-blue: #0055a5;
+
+  /* Glassmorphic Surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-card: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(0, 119, 212, 0.18);
+  --glass-shadow: 0 10px 36px rgba(0, 119, 212, 0.08);
+
+  /* Glow Effects */
+  --glow-azure: 0 0 24px rgba(0, 119, 212, 0.25), 0 0 60px rgba(0, 119, 212, 0.1);
+  --glow-cyan: 0 0 24px rgba(0, 240, 255, 0.25), 0 0 60px rgba(0, 240, 255, 0.08);
+  --glow-emerald: 0 0 24px rgba(16, 185, 129, 0.25), 0 0 60px rgba(16, 185, 129, 0.08);
+  --glow-amber: 0 0 24px rgba(245, 158, 11, 0.25), 0 0 60px rgba(245, 158, 11, 0.08);
+  --glow-emergency: 0 0 28px rgba(244, 63, 94, 0.3), 0 0 70px rgba(244, 63, 94, 0.1);
+
+  /* UNESCO Gradient Tokens */
+  --gradient-primary: linear-gradient(135deg, #0077d4 0%, #00f0ff 100%);
+  --gradient-accent: linear-gradient(135deg, #10b981 0%, #00f0ff 100%);
+  --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+  --gradient-emergency: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+
+  /* Navigation Height */
+  --nav-height: 72px;
+}
+
+[data-theme='dark'] {
+  /* Surfaces (Deep Space Navy #0A0F24 & #121936) */
+  --bg-primary: #050814;
+  --bg-secondary: #0a0f24; /* Deep Space Navy */
+  --bg-tertiary: #121936;  /* Secondary Navy */
+  --bg-elevated: #172044;
+
+  /* Typography */
+  --text-primary: #f0f6fc;
+  --text-secondary: #94a3b8;
+  --text-muted: #52607d;
+
+  /* Borders & Highlights */
+  --border-primary: rgba(0, 240, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-metallic: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(0, 240, 255, 0.12));
+
+  /* Glassmorphic Surfaces (rgba(18, 25, 54, 0.7)) */
+  --glass-bg: rgba(18, 25, 54, 0.7);
+  --glass-card: rgba(10, 15, 36, 0.78);
+  --glass-border: rgba(0, 240, 255, 0.18);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  /* Glow Effects (High Tech Horizon Intensity) */
+  --glow-azure: 0 0 28px rgba(0, 119, 212, 0.45), 0 0 70px rgba(0, 119, 212, 0.2);
+  --glow-cyan: 0 0 28px rgba(0, 240, 255, 0.45), 0 0 70px rgba(0, 240, 255, 0.2);
+  --glow-emerald: 0 0 28px rgba(16, 185, 129, 0.45), 0 0 70px rgba(16, 185, 129, 0.2);
+  --glow-amber: 0 0 28px rgba(245, 158, 11, 0.45), 0 0 70px rgba(245, 158, 11, 0.2);
+  --glow-emergency: 0 0 35px rgba(244, 63, 94, 0.55), 0 0 85px rgba(244, 63, 94, 0.25);
+}
+
+[data-theme='premium'] {
+  /* Surfaces: Diplomatic Horizon Obsidian & Gold-Azure */
+  --bg-primary: #040714;
+  --bg-secondary: #080e24;
+  --bg-tertiary: #0f183c;
+  --bg-elevated: #15224e;
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c8ba1;
+
+  /* Borders & Highlights */
+  --border-primary: rgba(212, 167, 106, 0.22);
+  --border-subtle: rgba(212, 167, 106, 0.1);
+  --border-metallic: linear-gradient(135deg, rgba(212, 167, 106, 0.35), rgba(0, 240, 255, 0.2));
+
+  /* Glassmorphism */
+  --glass-bg: rgba(14, 22, 50, 0.75);
+  --glass-card: rgba(8, 14, 36, 0.82);
+  --glass-border: rgba(212, 167, 106, 0.25);
+  --glass-shadow: 0 16px 45px rgba(0, 0, 0, 0.65);
+
+  --gradient-primary: linear-gradient(135deg, #d4a76a 0%, #00f0ff 100%);
+}
+
+/* ==============================================================================
+   2. Base Styles
+   ============================================================================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(0, 240, 255, 0.25);
+    color: var(--text-primary);
+  }
+
+  /* Custom Precision Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-primary);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-cyan);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* ==============================================================================
+   3. Glass Panels, Metallic Borders & Indicators (Requirement 4)
+   ============================================================================== */
+@layer components {
+  /* 3.1 Futuristic Glass Panels */
+  .glass-panel {
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-card {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card:hover {
+    box-shadow: var(--glass-shadow), 0 0 30px rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.35);
+    transform: translateY(-2px);
+  }
+
+  .glass-nav {
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    background: var(--glass-bg);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .glass-input {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 0.875rem;
+    padding: 0.875rem 1.125rem;
+    transition: all 0.25s ease;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+  }
+
+  .glass-input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.18), 0 0 15px rgba(0, 240, 255, 0.2);
+    outline: none;
+  }
+
+  .glass-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* 3.2 Metallic Borders */
+  .border-metallic {
+    position: relative;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .border-metallic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(0, 240, 255, 0.3) 50%, rgba(0, 119, 212, 0.15));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* 3.3 Neon Status & SLA Indicators */
+  .indicator-neon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .indicator-dot-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0.6;
+    animation: emergency-pulse 1.4s ease-in-out infinite;
+  }
+
+  .indicator-emerald {
+    color: var(--accent-emerald);
+  }
+  .indicator-amber {
+    color: var(--accent-amber);
+  }
+  .indicator-cyan {
+    color: var(--accent-cyan);
+  }
+  .indicator-emergency {
+    color: var(--accent-emergency);
+  }
+
+  /* 3.4 Accessible Dark/Light Mode Switch */
+  .switch-theme {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .switch-theme:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+  }
+
+  /* 3.5 UNESCO Horizon Badges */
+  .unesco-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: rgba(0, 119, 212, 0.12);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    backdrop-filter: blur(12px);
+  }
+
+  .unesco-badge-emerald {
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--accent-emerald);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .unesco-badge-amber {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--accent-amber);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+  .unesco-badge-emergency {
+    background: rgba(244, 63, 94, 0.15);
+    color: var(--accent-emergency);
+    border-color: rgba(244, 63, 94, 0.4);
+    animation: emergency-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+/* ==============================================================================
+   4. Gradient & Glow Utilities
+   ============================================================================== */
+@layer utilities {
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+  .gradient-warning {
+    background: var(--gradient-warning);
+  }
+  .gradient-emergency {
+    background: var(--gradient-emergency);
+  }
+
+  .gradient-text-primary {
+    background: var(--gradient-primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-text-emerald {
+    background: linear-gradient(135deg, #10b981 0%, #00f0ff 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glow-cyan {
+    box-shadow: var(--glow-cyan);
+  }
+  .glow-azure {
+    box-shadow: var(--glow-azure);
+  }
+  .glow-emerald {
+    box-shadow: var(--glow-emerald);
+  }
+  .glow-amber {
+    box-shadow: var(--glow-amber);
+  }
+  .glow-emergency {
+    box-shadow: var(--glow-emergency);
+  }
+
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  }
+}
