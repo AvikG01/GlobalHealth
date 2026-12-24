@@ -4,6 +4,7 @@ import { io } from "socket.io-client";
 import { toast } from "react-toastify";
 import { audioAlerts } from "../utils/audioAlert";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 const isTokenExpired = (tokenStr) => {
@@ -32,6 +33,7 @@ export const AuthProvider = ({ children }) => {
   const [socketConnected, setSocketConnected] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [emergencyAlerts, setEmergencyAlerts] = useState([]);
+  const [socket, setSocket] = useState(null);
   const socketRef = useRef(null);
 
   const backendUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -48,17 +50,14 @@ export const AuthProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem("theme_mode");
     if (saved) return saved;
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user") || "null");
+      if (savedUser?.is_premium === true) return "premium";
+    } catch {
+      // ignore parse errors
+    }
     return "dark"; // Default to Futuristic UNESCO Deep Space Dark
   });
-
-  useEffect(() => {
-    if (isPremium) {
-      const saved = localStorage.getItem("theme_mode");
-      if (!saved) {
-        setTheme("premium");
-      }
-    }
-  }, [isPremium]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -99,27 +98,27 @@ export const AuthProvider = ({ children }) => {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
-        setSocketConnected(false);
       }
       return;
     }
 
     // Initialize Socket.IO connection
-    const socket = io(backendUrl, {
+    const nextSocket = io(backendUrl, {
       auth: { token },
       transports: ["websocket", "polling"],
       reconnectionAttempts: 5,
       reconnectionDelay: 2000,
     });
 
-    socketRef.current = socket;
+    socketRef.current = nextSocket;
 
-    socket.on("connect", () => {
+    nextSocket.on("connect", () => {
+      setSocket(nextSocket);
       setSocketConnected(true);
-      console.log("⚡ [GlobalHealth Socket] Connected to UNESCO Gateway:", socket.id);
+      console.log("⚡ [GlobalHealth Socket] Connected to UNESCO Gateway:", nextSocket.id);
     });
 
-    socket.on("disconnect", (reason) => {
+    nextSocket.on("disconnect", (reason) => {
       setSocketConnected(false);
       console.log("⚠️ [GlobalHealth Socket] Disconnected:", reason);
       if (reason === "io server disconnect" || reason === "transport close") {
@@ -131,7 +130,7 @@ export const AuthProvider = ({ children }) => {
     });
 
     // Real-Time UNESCO Emergency SOS Broadcasts & SLA Handlers
-    socket.on("emergency:new", (data) => {
+    nextSocket.on("emergency:new", (data) => {
       console.warn("🚨 [GlobalHealth] Incoming Emergency Alert:", data);
       audioAlerts.playEmergencySiren();
       audioAlerts.dispatchDesktopNotification("🚨 UNESCO Emergency SOS", {
@@ -145,7 +144,7 @@ export const AuthProvider = ({ children }) => {
       setUnreadCount((prev) => prev + 1);
     });
 
-    socket.on("emergency:reassigned", (data) => {
+    nextSocket.on("emergency:reassigned", (data) => {
       console.info("🔄 [GlobalHealth] Emergency Request Reassigned:", data);
       audioAlerts.playWarningChime();
       audioAlerts.dispatchDesktopNotification("🔄 Emergency Reassigned", {
@@ -159,7 +158,7 @@ export const AuthProvider = ({ children }) => {
       setUnreadCount((prev) => prev + 1);
     });
 
-    socket.on("penalty:applied", (data) => {
+    nextSocket.on("penalty:applied", (data) => {
       console.error("⚠️ [GlobalHealth] Penalty Applied:", data);
       audioAlerts.playWarningChime();
       audioAlerts.dispatchDesktopNotification("⚠️ SLA Penalty Applied", {
@@ -171,13 +170,14 @@ export const AuthProvider = ({ children }) => {
       );
     });
 
-    socket.on("emergency:accepted", (data) => {
+    nextSocket.on("emergency:accepted", () => {
       audioAlerts.playIncomingCallTone();
       toast.success("✅ Emergency Consultation Accepted! Secure Telehealth link is active.", { theme: "dark" });
     });
 
     return () => {
-      socket.disconnect();
+      nextSocket.disconnect();
+      setSocket(null);
       setSocketConnected(false);
       socketRef.current = null;
     };
@@ -253,7 +253,7 @@ export const AuthProvider = ({ children }) => {
       }
     };
     init();
-  }, [token, refreshUser]);
+  }, [token, refreshUser, refreshUnreadCount]);
 
   // ----------------------------------------------------------------------------
   // Authentication Actions
@@ -306,6 +306,7 @@ export const AuthProvider = ({ children }) => {
     if (socketRef.current) {
       socketRef.current.disconnect();
       socketRef.current = null;
+      setSocket(null);
       setSocketConnected(false);
     }
   };
@@ -356,7 +357,7 @@ export const AuthProvider = ({ children }) => {
         isEmergencyActive,
 
         // Real-Time Socket
-        socket: socketRef.current,
+        socket,
         socketConnected,
         emergencyAlerts,
         dismissEmergencyAlert,

@@ -1,6 +1,5 @@
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
-import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-toastify';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Key, Lock, Eye, EyeOff, XCircle, CheckCircle, ArrowRight, Loader2, Activity, Shield } from 'lucide-react';
@@ -9,7 +8,6 @@ import ParticleBackground from '../components/ui/ParticleBackground';
 import GradientText from '../components/ui/GradientText';
 
 const ForgotPassword = () => {
-  const { theme } = useContext(AuthContext);
   const [stage, setStage] = useState(1);
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -43,7 +41,7 @@ const ForgotPassword = () => {
       await axios.post(`${backendUrl}/api/auth/verify-otp`, { email, otp });
       toast.success("OTP Verified!");
       setStage(3);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Invalid OTP");
     } finally { setLoading(false); }
   };
@@ -56,7 +54,7 @@ const ForgotPassword = () => {
       await axios.post(`${backendUrl}/api/auth/reset-password`, { email, otp, newPassword });
       toast.success("Password Changed Successfully!");
       navigate('/login');
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to reset password");
     } finally { setLoading(false); }
   };

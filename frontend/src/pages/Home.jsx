@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 import {
@@ -20,13 +20,8 @@ const fadeUp = {
   transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
 };
 
-const stagger = {
-  animate: { transition: { staggerChildren: 0.1 } },
-};
-
 export const Home = () => {
-  const { user, isDoctor } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
   const [activeFeatureTab, setActiveFeatureTab] = useState(0);
 
   const impactMetrics = [

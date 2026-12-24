@@ -15,7 +15,7 @@ const EliteWallet = () => {
           headers: { Authorization: `Bearer ${token}` }
         });
         setData(res.data);
-      } catch (err) { console.error("Wallet error"); }
+      } catch (_err) { console.error("Wallet error"); }
     };
     fetchWallet();
   }, [backendUrl]);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Upload, FileText, Eye, Trash2, MessageSquare, Save, Loader2, FolderOpen } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -14,17 +14,34 @@ const RecordsModal = ({ isOpen, onClose, appointment, userRole }) => {
   const [editingRemark, setEditingRemark] = useState('');
   const backendUrl = import.meta.env.VITE_API_URL;
 
-  const fetchDocuments = async () => {
+  const appointmentId = appointment?.id;
+
+  const fetchDocuments = useCallback(async () => {
+    if (!appointmentId) return;
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get(`${backendUrl}/api/documents/${appointment.id}`, {
+      const res = await axios.get(`${backendUrl}/api/documents/${appointmentId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setFiles(res.data);
     } catch (err) { console.error("Fetch Docs Error:", err); }
-  };
+  }, [backendUrl, appointmentId]);
 
-  useEffect(() => { if (isOpen && appointment) fetchDocuments(); }, [isOpen, appointment]);
+  useEffect(() => {
+    if (!isOpen || !appointmentId) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(`${backendUrl}/api/documents/${appointmentId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (active) setFiles(res.data);
+      } catch (err) { console.error("Fetch Docs Error:", err); }
+    };
+    load();
+    return () => { active = false; };
+  }, [isOpen, appointmentId, backendUrl]);
 
   const handleUpload = async () => {
     if (!selectedFile) return toast.warning("Please select a file first");
@@ -42,7 +59,7 @@ const RecordsModal = ({ isOpen, onClose, appointment, userRole }) => {
       setSelectedFile(null);
       setNewRemark('');
       fetchDocuments();
-    } catch (err) { toast.error("Upload failed"); }
+    } catch (_err) { toast.error("Upload failed"); }
     finally { setUploading(false); }
   };
 
@@ -53,7 +70,7 @@ const RecordsModal = ({ isOpen, onClose, appointment, userRole }) => {
       await axios.delete(`${backendUrl}/api/documents/${id}`, { headers: { Authorization: `Bearer ${token}` } });
       toast.success("File Deleted");
       fetchDocuments();
-    } catch (err) { toast.error("Delete Failed"); }
+    } catch (_err) { toast.error("Delete Failed"); }
   };
 
   const handleUpdateRemark = async (id) => {
@@ -65,7 +82,7 @@ const RecordsModal = ({ isOpen, onClose, appointment, userRole }) => {
       toast.success("Remarks Updated");
       setExpandedFileId(null);
       fetchDocuments();
-    } catch (err) { toast.error("Update Failed"); }
+    } catch (_err) { toast.error("Update Failed"); }
   };
 
   const toggleRemarks = (file) => {

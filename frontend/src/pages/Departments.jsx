@@ -1,7 +1,5 @@
-import { useContext } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
 import { 
   Heart, Brain, Stethoscope, Pill, Microscope, Activity, 
   Baby, Eye, Bone, Scissors, Zap, ShieldAlert, ArrowRight

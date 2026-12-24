@@ -23,7 +23,7 @@ const ReviewModal = ({ isOpen, onClose, doctorId, onSuccess }) => {
       toast.success("Review Submitted!");
       onSuccess();
       onClose();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to submit review");
     } finally { setLoading(false); }
   };

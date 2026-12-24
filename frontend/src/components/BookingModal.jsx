@@ -30,9 +30,8 @@ export const BookingModal = ({ isOpen, onClose, doctor, initialEmergency = false
 
   const isEmergencyCapable = Boolean(doctor?.is_emergency && doctor?.is_emergency_active);
   const [isEmergencyMode, setIsEmergencyMode] = useState(initialEmergency && isEmergencyCapable);
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [time, setTime] = useState('');
-  const [patientNotes, setPatientNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [validationError, setValidationError] = useState('');
 
@@ -40,14 +39,12 @@ export const BookingModal = ({ isOpen, onClose, doctor, initialEmergency = false
 
   // Synchronize emergency mode when modal opens or doctor changes
   useEffect(() => {
-    if (initialEmergency && isEmergencyCapable) {
-      setIsEmergencyMode(true);
-    } else {
-      setIsEmergencyMode(false);
-    }
-    // Set default date to today
     const today = new Date().toISOString().split('T')[0];
-    setDate(today);
+    const targetMode = Boolean(initialEmergency && isEmergencyCapable);
+    queueMicrotask(() => {
+      setIsEmergencyMode(targetMode);
+      setDate(today);
+    });
   }, [initialEmergency, isEmergencyCapable, isOpen]);
 
   // Generate dynamic time slots based on availability
@@ -95,7 +92,7 @@ export const BookingModal = ({ isOpen, onClose, doctor, initialEmergency = false
   // Set default slot
   useEffect(() => {
     if (timeSlots.length > 0 && !time) {
-      setTime(timeSlots[0]);
+      queueMicrotask(() => setTime(timeSlots[0]));
     }
   }, [timeSlots, time]);
 
