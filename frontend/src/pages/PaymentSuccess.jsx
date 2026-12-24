@@ -32,7 +32,7 @@ const PaymentSuccess = () => {
         } else {
           setStatus('error');
         }
-      } catch (err) {
+      } catch (_err) {
         setStatus('error');
         toast.error("Verification failed.");
       }

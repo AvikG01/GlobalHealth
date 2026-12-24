@@ -4,14 +4,13 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Crown, Gift, Copy, Check, Users, Sparkles, Bot, Zap, Star, Shield, Clock, CreditCard, XCircle, Loader2, ArrowRight } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import GlassCard from '../components/ui/GlassCard';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 import GradientText from '../components/ui/GradientText';
 
 const PremiumPerks = () => {
-  const { user, isPremium, refreshUser } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const { isPremium, refreshUser } = useContext(AuthContext);
   const [referralData, setReferralData] = useState({ referral_code: '', referral_count: 0 });
   const [copied, setCopied] = useState(false);
   const [subscription, setSubscription] = useState(null);
@@ -34,7 +33,7 @@ const PremiumPerks = () => {
         if (refRes.status === 'fulfilled') setReferralData(refRes.value.data);
         if (subRes.status === 'fulfilled') setSubscription(subRes.value.data);
         if (payRes.status === 'fulfilled') setPayments(payRes.value.data || []);
-      } catch (err) { /* silently fail */ }
+      } catch (_err) { /* silently fail */ }
     };
     fetchData();
   }, [backendUrl]);
@@ -61,7 +60,7 @@ const PremiumPerks = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       setSubscription(res.data);
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to cancel subscription");
     } finally { setCancelLoading(false); }
   };

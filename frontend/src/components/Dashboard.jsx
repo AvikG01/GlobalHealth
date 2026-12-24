@@ -46,7 +46,7 @@ const Dashboard = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
         setStats(res.data);
-      } catch (err) { console.error("Error fetching stats"); }
+      } catch (_err) { console.error("Error fetching stats"); }
     };
     fetchStats();
   }, [backendUrl]);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import {
@@ -86,16 +86,15 @@ export const WalletPage = () => {
   const isDoctor = user?.role === 'doctor';
   const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-  const fetchWallet = async () => {
+  const fetchWallet = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
 
-      // Query wallet dashboard and transactions with resilience fallback to /api/wallet/balance
       const [dashRes, txRes, balRes] = await Promise.allSettled([
         axios.get(`${backendUrl}/api/wallet/dashboard`, { headers }),
         axios.get(`${backendUrl}/api/wallet/transactions`, { headers }),
-        axios.get(`${backendUrl}/api/wallet/balance`, { headers }).catch(() => axios.get(`${backendUrl}/api/users/wallet`, { headers }))
+        axios.get(`${backendUrl}/api/users/wallet`, { headers })
       ]);
 
       if (dashRes.status === 'fulfilled') {
@@ -121,11 +120,14 @@ export const WalletPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [backendUrl]);
 
   useEffect(() => {
-    fetchWallet();
-  }, [backendUrl]);
+    const id = setTimeout(() => {
+      fetchWallet();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [fetchWallet]);
 
   // Stripe Checkout Session Trigger
   const handleStripeFunding = async (planType = 'monthly') => {

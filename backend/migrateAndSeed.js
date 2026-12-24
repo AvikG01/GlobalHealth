@@ -38,6 +38,18 @@ async function migrateAndSeed(customPool = null) {
     // Execute the master SQL script
     await client.query(sqlContent);
 
+    // Ensure upgrade columns & constraints exist even on previously initialized databases
+    const upgradeStatements = [
+      'ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT',
+      'ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP',
+      'ALTER TABLE doctors ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMP',
+      'ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_priority_check',
+      "ALTER TABLE notifications ADD CONSTRAINT notifications_priority_check CHECK (priority IN ('low','normal','high','urgent'))",
+    ];
+    for (const stmt of upgradeStatements) {
+      await client.query(stmt);
+    }
+
     console.log('============================================================');
     console.log('🎉 Migration & Seeding Completed Successfully!');
     console.log('============================================================\n');

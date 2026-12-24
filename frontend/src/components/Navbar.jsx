@@ -13,10 +13,8 @@ import Badge from './ui/Badge';
 export const Navbar = () => {
   const {
     user,
-    role,
     isDoctor,
     isAdmin,
-    isPatient,
     isPremium,
     isEmergencyActive,
     toggleEmergencyActive,
@@ -53,8 +51,10 @@ export const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
-    setProfileOpen(false);
+    queueMicrotask(() => {
+      setMobileOpen(false);
+      setProfileOpen(false);
+    });
   }, [location.pathname]);
 
   const handleLogout = () => {
