@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useRef, useMemo } from 'react';
+import { useEffect, useState, useContext, useRef, useMemo, useCallback } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
@@ -23,16 +23,6 @@ import Modal from '../components/ui/Modal';
 import GradientText from '../components/ui/GradientText';
 import SkeletonLoader from '../components/ui/SkeletonLoader';
 import useCountdown from '../hooks/useCountdown';
-
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } }
-};
-const itemVariants = {
-  hidden: { y: 16, opacity: 0 },
-  show: { y: 0, opacity: 1, transition: { duration: 0.35 } }
-};
 
 // ── Emergency SLA Countdown Timer ──────────────────────────────────────────
 const EmergencyTimer = ({ timeoutAt, onExpire, isPatient }) => {
@@ -219,7 +209,7 @@ export const Dashboard = () => {
 
   const [stats, setStats] = useState(null);
   const [appointments, setAppointments] = useState([]);
-  const [activities, setActivities] = useState([]);
+  const [, setActivities] = useState([]);
   const [liveSession, setLiveSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -268,22 +258,19 @@ export const Dashboard = () => {
   const isPatient = role === 'patient';
 
   // ── Fetch Dashboard Data ─────────────────────────────────────────────────
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
       const headers = { Authorization: `Bearer ${token}` };
 
       if (isAdmin) {
-        // Admin fetch with /api/admin/dashboard & /api/admin/stats fallback
-        const [dashRes, metricsRes, statsRes] = await Promise.allSettled([
+        const [dashRes, metricsRes] = await Promise.allSettled([
           axios.get(`${backendUrl}/api/admin/dashboard`, { headers }),
-          axios.get(`${backendUrl}/api/admin/doctors/metrics`, { headers }),
-          axios.get(`${backendUrl}/api/admin/stats`, { headers })
+          axios.get(`${backendUrl}/api/admin/doctors/metrics`, { headers })
         ]);
 
         if (dashRes.status === 'fulfilled') setAdminStats(dashRes.value.data);
-        else if (statsRes.status === 'fulfilled') setAdminStats(statsRes.value.data);
         if (metricsRes.status === 'fulfilled') setDoctorMetrics(metricsRes.value.data);
       } else if (isDoctor) {
         // Doctor command center fetch
@@ -313,9 +300,7 @@ export const Dashboard = () => {
         if (apptsRes.status === 'fulfilled') {
           const apptList = Array.isArray(apptsRes.value.data) ? apptsRes.value.data : [];
           setAppointments(apptList);
-          if (apptList.length > 0 && !selectedUploadApptId) {
-            setSelectedUploadApptId(apptList[0].id);
-          }
+          setSelectedUploadApptId((prev) => prev || (apptList[0]?.id ?? ''));
         }
         if (logsRes.status === 'fulfilled') setActivities(Array.isArray(logsRes.value.data) ? logsRes.value.data : []);
         if (activeCallRes.status === 'fulfilled') setLiveSession(activeCallRes.value.data);
@@ -325,11 +310,14 @@ export const Dashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [backendUrl, isAdmin, isDoctor]);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [backendUrl, role]);
+    const id = setTimeout(() => {
+      fetchDashboardData();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [fetchDashboardData]);
 
   // ── Socket.IO Real-Time Listeners ────────────────────────────────────────
   useEffect(() => {
@@ -355,7 +343,7 @@ export const Dashboard = () => {
       socket.off('emergency:expired');
       socket.off('penalty:applied');
     };
-  }, [socket]);
+  }, [socket, fetchDashboardData]);
 
   // Scroll chat
   useEffect(() => {
@@ -447,7 +435,7 @@ export const Dashboard = () => {
         time: appt.appointment_time,
         specialization: appt.specialization
       });
-    } catch (err) {
+    } catch (_err) {
       setDrawerPrescription(null);
       toast.info('No digital prescription recorded yet for this appointment.');
     } finally {
@@ -479,7 +467,7 @@ export const Dashboard = () => {
       });
       toast.success('Appointment cancelled successfully.');
       fetchDashboardData();
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to cancel appointment.');
     }
   };
@@ -496,7 +484,7 @@ export const Dashboard = () => {
       setIsEmergencyActive(newState);
       updateUser({ is_emergency_active: newState });
       toast.info(newState ? '🟢 Emergency Mode Online (10-Min SLA Enforced)' : '⚫ Emergency Mode Standby');
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to toggle emergency mode.');
     }
   };
@@ -525,7 +513,7 @@ export const Dashboard = () => {
           text: res.data.reply || 'Clinical response completed.'
         }
       ]);
-    } catch (err) {
+    } catch (_err) {
       setMessages((prev) => [
         ...prev,
         {

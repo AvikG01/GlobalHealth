@@ -10,12 +10,17 @@ const getUserProfile = async (req, res) => {
     let user;
     if (role === 'doctor') {
       user = await pool.query(
-        "SELECT u.id, u.email, u.role, u.is_premium, d.full_name, d.specialization, d.consultation_fee, d.availability, d.phone_number, d.is_emergency, d.is_emergency_active FROM users u JOIN doctors d ON u.id = d.user_id WHERE u.id = $1",
+        "SELECT u.id, u.email, u.role, u.is_premium, u.wallet_balance, u.referral_code, COALESCE(d.full_name, u.full_name) AS full_name, d.specialization, d.consultation_fee, d.availability, d.phone_number, d.is_emergency, d.is_emergency_active FROM users u LEFT JOIN doctors d ON u.id = d.user_id WHERE u.id = $1",
+        [userId]
+      );
+    } else if (role === 'admin') {
+      user = await pool.query(
+        "SELECT u.id, u.email, u.role, u.is_premium, u.wallet_balance, u.referral_code, u.full_name FROM users u WHERE u.id = $1",
         [userId]
       );
     } else {
       user = await pool.query(
-        "SELECT u.id, u.email, u.role, u.is_premium, p.full_name, p.phone_number, p.address, p.dob FROM users u JOIN patients p ON u.id = p.user_id WHERE u.id = $1",
+        "SELECT u.id, u.email, u.role, u.is_premium, u.wallet_balance, u.referral_code, COALESCE(p.full_name, u.full_name) AS full_name, p.phone_number, p.address, p.dob FROM users u LEFT JOIN patients p ON u.id = p.user_id WHERE u.id = $1",
         [userId]
       );
     }
@@ -47,6 +52,11 @@ const updateUserProfile = async (req, res) => {
       updatedUser = await pool.query(
         "UPDATE doctors SET full_name = $1, phone_number = $2, specialization = $3, consultation_fee = $4, availability = $5, is_emergency = $6 WHERE user_id = $7 RETURNING *",
         [full_name, phone_number, specialization, consultation_fee, availability, is_emergency, userId]
+      );
+    } else if (role === 'admin') {
+      updatedUser = await pool.query(
+        "UPDATE users SET full_name = $1 WHERE id = $2 RETURNING id, email, full_name, role, is_premium",
+        [full_name, userId]
       );
     } else {
       updatedUser = await pool.query(
@@ -155,20 +165,23 @@ const getActivityLogs = async (req, res) => {
 const updateEmergencyStatus = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { active } = req.body;
+    const rawFlag = req.body.is_emergency_active !== undefined ? req.body.is_emergency_active : req.body.active;
+    const isActive = Boolean(rawFlag);
 
     const updatedDoctor = await pool.query(
       "UPDATE doctors SET is_emergency_active = $1 WHERE user_id = $2 RETURNING is_emergency_active",
-      [active, userId]
+      [isActive, userId]
     );
 
     if (updatedDoctor.rows.length === 0) {
       return res.status(404).json({ message: "Doctor record not found" });
     }
 
+    const updatedStatus = updatedDoctor.rows[0].is_emergency_active;
     res.json({
-      message: `Emergency status set to ${active ? 'Online' : 'Offline'}`,
-      active: updatedDoctor.rows[0].is_emergency_active
+      message: `Emergency status set to ${updatedStatus ? 'Online' : 'Offline'}`,
+      active: updatedStatus,
+      is_emergency_active: updatedStatus
     });
   } catch (err) {
     console.error("Emergency Status Update Error:", err.message);

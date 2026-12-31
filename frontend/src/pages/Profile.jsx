@@ -8,7 +8,7 @@ import {
   Stethoscope, Building2
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import GlassCard from '../components/ui/GlassCard';
 import GradientText from '../components/ui/GradientText';
 import Modal from '../components/ui/Modal';
@@ -79,7 +79,9 @@ export const Profile = () => {
           try {
             const parsed = JSON.parse(parts[1]);
             vitalsData = { ...vitalsData, ...parsed };
-          } catch (e) {}
+          } catch (e) {
+            console.warn('Failed parsing serialized vitals:', e);
+          }
         }
 
         setFormData({

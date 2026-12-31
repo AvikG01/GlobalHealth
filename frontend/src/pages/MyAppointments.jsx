@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useMemo } from 'react';
+import { useState, useEffect, useContext, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import PrescriptionModal from '../components/PrescriptionModal';
@@ -212,7 +212,7 @@ export const MyAppointments = () => {
   const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
   const isDoctor = user?.role === 'doctor';
 
-  const fetchAppointments = async () => {
+  const fetchAppointments = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) return;
@@ -226,11 +226,15 @@ export const MyAppointments = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [backendUrl]);
 
   useEffect(() => {
-    if (user) fetchAppointments();
-  }, [user, backendUrl]);
+    if (!user) return;
+    const id = setTimeout(() => {
+      fetchAppointments();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [user, fetchAppointments]);
 
   // Real-time socket sync
   useEffect(() => {
@@ -250,7 +254,7 @@ export const MyAppointments = () => {
       socket.off('emergency:reassigned', refresh);
       socket.off('penalty:applied', refresh);
     };
-  }, [socket]);
+  }, [socket, fetchAppointments]);
 
   // Status updates
   const handleStatusUpdate = async (id, newStatus, reason) => {
@@ -411,8 +415,6 @@ export const MyAppointments = () => {
                 const isConfirmed = appt.status === 'Confirmed';
                 const isPending = appt.status === 'Pending';
                 const isCompleted = appt.status === 'Completed';
-                const isCancelled = appt.status === 'Cancelled' || appt.status === 'Expired';
-                const hasActiveCall = isConfirmed;
 
                 return (
                   <motion.div

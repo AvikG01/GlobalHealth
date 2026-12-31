@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS users (
     reset_otp VARCHAR(10),
     reset_otp_expiry TIMESTAMP,
     subscription_end_date TIMESTAMP,
+    avatar_url TEXT,
+    last_login_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -39,6 +41,7 @@ CREATE TABLE IF NOT EXISTS doctors (
     reliability_score NUMERIC(5, 2) DEFAULT 100.00,
     total_revenue NUMERIC(10, 2) DEFAULT 0.00,
     wallet_balance NUMERIC(10, 2) DEFAULT 0.00,
+    last_active_at TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -176,8 +179,18 @@ CREATE TABLE IF NOT EXISTS notifications (
     title VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
     is_read BOOLEAN DEFAULT FALSE,
-    priority VARCHAR(20) DEFAULT 'normal' CHECK (priority IN ('low','normal','urgent')),
+    priority VARCHAR(20) DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
     data JSONB DEFAULT '{}',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+    id SERIAL PRIMARY KEY,
+    admin_id INT NOT NULL REFERENCES users(id),
+    action_type VARCHAR(100) NOT NULL,
+    target_type VARCHAR(100),
+    target_id INT,
+    details JSONB DEFAULT '{}',
     created_at TIMESTAMP DEFAULT NOW()
 );
 

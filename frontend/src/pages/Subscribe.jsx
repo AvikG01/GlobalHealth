@@ -11,7 +11,7 @@ import ParticleBackground from '../components/ui/ParticleBackground';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 
 const Subscribe = () => {
-  const { user, isPremium } = useContext(AuthContext);
+  const { isPremium } = useContext(AuthContext);
   const [loading, setLoading] = useState(null); // 'monthly' | 'annual' | null
   const [billingCycle, setBillingCycle] = useState('monthly');
   const [subscription, setSubscription] = useState(null);
@@ -27,7 +27,7 @@ const Subscribe = () => {
             headers: { Authorization: `Bearer ${token}` }
           });
           setSubscription(res.data);
-        } catch (err) { /* no active subscription */ }
+        } catch (_err) { /* no active subscription */ }
       };
       fetchSub();
     }

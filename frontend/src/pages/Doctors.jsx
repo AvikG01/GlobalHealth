@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useMemo } from 'react';
+import { useState, useEffect, useContext, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -42,7 +42,7 @@ const SPECIALTIES = [
 export const Doctors = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +60,7 @@ export const Doctors = () => {
   const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   // Fetch real-time provider list
-  const fetchDoctors = async () => {
+  const fetchDoctors = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axios.get(`${backendUrl}/api/doctors`);
@@ -71,10 +71,23 @@ export const Doctors = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [backendUrl]);
 
   useEffect(() => {
-    fetchDoctors();
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await axios.get(`${backendUrl}/api/doctors`);
+        if (active) setDoctors(Array.isArray(res.data) ? res.data : []);
+      } catch (err) {
+        console.error('Error fetching doctors:', err);
+        if (active) toast.error('Failed to load doctor directory. Reconnecting to Horizon gateway...');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => { active = false; };
   }, [backendUrl]);
 
   // Telemetry aggregates

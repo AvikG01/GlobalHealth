@@ -23,7 +23,7 @@ const PrescriptionModal = ({ isOpen, onClose, appointment, userRole }) => {
             setMedicines(res.data.medicines);
             setInstructions(res.data.instructions);
           }
-        } catch (err) {
+        } catch (_err) {
           setMedicines('');
           setInstructions('');
         }
@@ -42,7 +42,7 @@ const PrescriptionModal = ({ isOpen, onClose, appointment, userRole }) => {
       );
       toast.success("Prescription Saved Successfully!");
       onClose();
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to save prescription.");
     } finally {
       setLoading(false);

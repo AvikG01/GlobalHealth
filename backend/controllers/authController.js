@@ -97,10 +97,14 @@ const loginUser = async (req, res) => {
     let userDetails;
     if (dbUser.role === 'doctor') {
       userDetails = await pool.query('SELECT full_name FROM doctors WHERE user_id = $1', [dbUser.id]);
+    } else if (dbUser.role === 'admin') {
+      userDetails = await pool.query('SELECT full_name FROM users WHERE id = $1', [dbUser.id]);
     } else {
       userDetails = await pool.query('SELECT full_name FROM patients WHERE user_id = $1', [dbUser.id]);
     }
     
+    await pool.query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [dbUser.id]);
+
     const fullName = userDetails.rows.length > 0 ? userDetails.rows[0].full_name : cleanEmail.split('@')[0];
     const token = jwt.sign({ id: dbUser.id, role: dbUser.role }, process.env.JWT_SECRET, { expiresIn: '24h' });
     
@@ -113,15 +117,16 @@ const loginUser = async (req, res) => {
 
 // --- 3. GOOGLE LOGIN ---
 const googleLogin = async (req, res) => {
-  const { token, role } = req.body;
-  
-  if (!token) {
+  const { token, credential, role } = req.body;
+  const googleToken = token || credential;
+
+  if (!googleToken) {
     return res.status(400).json({ message: "Google ID Token is required" });
   }
 
   try {
     const ticket = await client.verifyIdToken({
-      idToken: token,
+      idToken: googleToken,
       audience: googleClientId,
     });
     const payload = ticket.getPayload();
@@ -168,6 +173,8 @@ const googleLogin = async (req, res) => {
         await pool.query('INSERT INTO patients (user_id, full_name) VALUES ($1, $2)', [dbUser.id, name]);
       }
     }
+
+    await pool.query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [dbUser.id]);
 
     const appToken = jwt.sign({ id: dbUser.id, role: dbUser.role }, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.json({ token: appToken, user: { id: dbUser.id, email: dbUser.email, role: dbUser.role, fullName, is_premium: dbUser.is_premium } });

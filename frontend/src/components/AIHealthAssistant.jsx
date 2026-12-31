@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot, User, Send, X, Plus, Search, MessageSquare, MoreVertical,
@@ -39,33 +39,22 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
 
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
-  const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const msgSeqRef = useRef(0);
 
-  const getHeaders = () => ({
+  const getHeaders = useCallback(() => ({
     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-  });
+  }), []);
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchConversations();
-      fetchUsage();
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, loading]);
-
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     try {
       const res = await axios.get(`${API_URL}/api/ai/conversations`, getHeaders());
       setConversations(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.warn('Failed to fetch conversations:', error);
     }
-  };
+  }, [getHeaders]);
 
-  const fetchUsage = async () => {
+  const fetchUsage = useCallback(async () => {
     try {
       const res = await axios.get(`${API_URL}/api/ai/usage`, getHeaders());
       if (res.data) {
@@ -74,7 +63,24 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
     } catch (error) {
       console.warn('Failed to fetch usage stats:', error);
     }
-  };
+  }, [getHeaders]);
+
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const id = setTimeout(() => {
+      fetchConversations();
+      fetchUsage();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [isOpen, fetchConversations, fetchUsage]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, loading, scrollToBottom]);
 
   const loadConversation = async (conv) => {
     setActiveConversation(conv);
@@ -108,7 +114,7 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
     const userMessage = {
       role: 'user',
       content: messageToSend,
-      id: Date.now().toString()
+      id: `user-${++msgSeqRef.current}`
     };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
@@ -124,7 +130,7 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
       const aiMessage = {
         role: 'assistant',
         content: res.data.reply || 'Clinical response completed.',
-        id: (Date.now() + 1).toString()
+        id: `ai-${++msgSeqRef.current}`
       };
       setMessages((prev) => [...prev, aiMessage]);
 
@@ -180,7 +186,7 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
       }
       setMenuOpenId(null);
       toast.success('Conversation removed.');
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to delete conversation.');
     }
   };
@@ -194,7 +200,7 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
         prev.map((c) => ((c.id || c._id) === id ? { ...c, isPinned: !c.isPinned } : c))
       );
       setMenuOpenId(null);
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to pin conversation.');
     }
   };
@@ -210,19 +216,12 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
         prev.map((c) => ((c.id || c._id) === id ? { ...c, title: newTitle } : c))
       );
       setEditingId(null);
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to rename conversation.');
     }
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleScroll = (e) => {
-    const bottom = e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
-    setShowScrollBottom(!bottom && e.target.scrollTop > 0);
-  };
+  const handleScroll = () => {};
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
@@ -508,13 +507,13 @@ export const AIHealthAssistant = ({ isOpen, onClose, isPremium = false, user }) 
                               <div className="prose prose-invert prose-xs max-w-none space-y-2 text-xs">
                                 <ReactMarkdown
                                   components={{
-                                    strong: ({ node, ...props }) => (
+                                    strong: ({ node: _node, ...props }) => (
                                       <strong className="font-bold text-cyan-300" {...props} />
                                     ),
-                                    p: ({ node, ...props }) => <p className="mb-2 leading-relaxed" {...props} />,
-                                    ul: ({ node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-1" {...props} />,
-                                    ol: ({ node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-1" {...props} />,
-                                    li: ({ node, ...props }) => <li className="my-0.5" {...props} />
+                                    p: ({ node: _node, ...props }) => <p className="mb-2 leading-relaxed" {...props} />,
+                                    ul: ({ node: _node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-1" {...props} />,
+                                    ol: ({ node: _node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-1" {...props} />,
+                                    li: ({ node: _node, ...props }) => <li className="my-0.5" {...props} />
                                   }}
                                 >
                                   {text}

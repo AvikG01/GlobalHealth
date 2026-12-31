@@ -1,5 +1,4 @@
-import { useEffect, useState, useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { History, ArrowLeft, Clock, CheckCircle2, MessageSquare, AlertCircle, Users, Calendar, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -9,7 +8,6 @@ import GradientText from "../components/ui/GradientText";
 import SkeletonLoader from "../components/ui/SkeletonLoader";
 
 const ActivityLog = () => {
-  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);

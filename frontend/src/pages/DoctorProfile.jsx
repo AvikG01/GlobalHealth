@@ -57,7 +57,7 @@ const DoctorProfile = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success("Profile Updated Successfully!");
-    } catch (err) {
+    } catch (_err) {
       toast.error("Failed to update profile");
     } finally {
       setSaving(false);

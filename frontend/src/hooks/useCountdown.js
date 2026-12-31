@@ -14,7 +14,9 @@ const useCountdown = (targetDate) => {
 
   useEffect(() => {
     if (!targetDate) {
-      setTimeLeft(prev => ({ ...prev, isExpired: true, totalSeconds: 0 }));
+      queueMicrotask(() => {
+        setTimeLeft(prev => ({ ...prev, isExpired: true, totalSeconds: 0 }));
+      });
       return;
     }
 
@@ -46,7 +48,7 @@ const useCountdown = (targetDate) => {
       });
     };
 
-    calculate();
+    queueMicrotask(calculate);
     intervalRef.current = setInterval(calculate, 1000);
 
     return () => {
